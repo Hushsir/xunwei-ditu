@@ -110,6 +110,7 @@
 
       renderHeroStats();
       renderSpotlight();
+      renderPreface();
       renderMeta();
       renderResults();
     } catch (error) {
@@ -124,6 +125,7 @@
     const ids = [
       'statRestaurants', 'statCities', 'statCategories',
       'heroStamp', 'heroSpotlight', 'heroCardNote',
+      'prefaceText',
       'searchForm', 'searchInput', 'searchClear', 'categoryChips',
       'provinceFilter', 'cityFilter', 'sortFilter', 'resetFilters',
       'resultsSummary', 'sampleHint', 'results', 'emptyState',
@@ -141,6 +143,9 @@
     for (const id of ids) {
       els[id] = document.getElementById(id);
     }
+    // 前言区块和标题的 id 分别是 preface、preface-title（与锚点、aria-labelledby 一致），单独缓存
+    els.prefaceSection = document.getElementById('preface');
+    els.prefaceTitle = document.getElementById('preface-title');
   }
 
   function bindEvents() {
@@ -897,6 +902,42 @@
         ? state.data.meta.updatedAt
         : '未知';
     }
+  }
+
+  /**
+   * 渲染首页「前言」卡片。
+   * 文字保存在 data.json 的 meta.preface（title + paragraphs）；
+   * 如果没有配置或段落为空，则保持隐藏，不影响页面其他内容。
+   */
+  function renderPreface() {
+    if (!els.prefaceSection || !els.prefaceTitle || !els.prefaceText) {
+      return;
+    }
+
+    const preface = state.data.meta ? state.data.meta.preface : null;
+    const paragraphs = preface && Array.isArray(preface.paragraphs)
+      ? preface.paragraphs
+        .filter(item => typeof item === 'string')
+        .map(item => item.trim())
+        .filter(Boolean)
+      : [];
+
+    if (!paragraphs.length) {
+      els.prefaceSection.hidden = true;
+      return;
+    }
+
+    const title = preface && typeof preface.title === 'string' && preface.title.trim()
+      ? preface.title.trim()
+      : '前言';
+
+    els.prefaceTitle.textContent = title;
+    els.prefaceText.replaceChildren(...paragraphs.map(text => {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = text;
+      return paragraph;
+    }));
+    els.prefaceSection.hidden = false;
   }
 
   function renderLoadError(error) {

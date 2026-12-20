@@ -13,7 +13,7 @@
 1. **信息真实、公开、合法**：你提交的是自己核实过的饭馆公开信息（店名、公开营业地址、人均、推荐菜品等），不提交虚假门店、编造评价、广告、推广链接、二维码、他人隐私、侵权或违法内容。
 2. **一次 PR 建议只提交 1～5 家饭馆**，主题清楚，方便维护者审核。
 3. **真实饭馆不要勾选「这是示例数据」**；只有演示用途的数据才需要保留 `"isSample": true`。
-4. **只修改 `data.json`**（或只修改文档）。不要改动 `index.html`、`style.css`、`app.js`、`scripts/`、`.github/` 下的文件。
+4. **只修改 `data.json` 里的饭馆记录、`meta.updatedAt`（以及必要时新增分类或地区）**，或只修改文档。不要改动 `index.html`、`style.css`、`app.js`、`scripts/`、`.github/` 下的文件，也不要修改 `meta.preface`（首页前言）、`meta.siteName`、`meta.repo`、`meta.compliance` 等站点设置——这些由维护者维护。
 5. 提交即表示你同意你的贡献以项目的 [MIT License](LICENSE) 发布，并同意维护者对内容进行必要的编辑、修正或删除。
 
 ---
@@ -186,7 +186,7 @@
 - **改进文档**（错别字、步骤不清、补充说明）：欢迎直接修改 `README.md`、`CONTRIBUTING.md` 后提交 PR。标题写明 `文档：...`，这类 PR 不需要改 `data.json`。
 - **新增分类、调整地区、修改页面功能或样式**：请先在仓库 **Issues** 里点 **New issue** 说明想法，得到维护者认可后再动手，避免白做或引入安全风险。
 - **代码类 PR 必须**：保持纯静态、零服务器、无第三方付费依赖；不加入任何广告、统计、追踪脚本；不要求任何付费服务或仓库 Secrets；不破坏现有 `data.json` 格式和已有链接；并在 PR 描述中说明改了什么、怎么验证的。
-- **请勿在数据 PR 中修改** `index.html`、`style.css`、`app.js`、`scripts/`、`.github/`，维护者会要求你撤回这些改动。
+- **请勿在数据 PR 中修改** `meta.preface`（首页前言）、`meta.siteName`、`meta.repo`、`meta.compliance` 等站点设置，以及 `index.html`、`style.css`、`app.js`、`scripts/`、`.github/`；维护者会要求你撤回这些改动。
 - **不要上传图片、压缩包或大文件**：第一期不存储图片，`data.json` 也没有图片字段。
 
 ---

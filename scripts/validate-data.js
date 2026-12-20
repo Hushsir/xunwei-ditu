@@ -36,6 +36,13 @@ const LIMITS = {
   tagCount: 6
 };
 
+/** 首页「前言」的限制，与 app.js 的渲染逻辑和 style.css 的排版保持一致 */
+const PREFACE_LIMITS = {
+  titleLength: 12,
+  paragraphCount: 5,
+  paragraphLength: 300
+};
+
 const RESTAURANT_KEYS = new Set([
   'id', 'name', 'cityId', 'categoryIds', 'address', 'price', 'rating',
   'recommendedDishes', 'tags', 'description', 'updatedAt', 'isSample'
@@ -130,6 +137,9 @@ function validateData(root) {
     }
     if (!isNonEmptyString(meta.license)) {
       addError('meta.license 必须是非空文字，例如 "MIT"。');
+    }
+    if (meta.preface !== undefined) {
+      validatePreface(meta.preface, addError, addWarning);
     }
     if (meta.repo !== undefined) {
       if (!isPlainObject(meta.repo)) {
@@ -446,6 +456,57 @@ function validateData(root) {
     warnings,
     summary: { provinceCount, cityCount, categoryCount, restaurantCount, sampleCount }
   };
+}
+
+/**
+ * 校验首页「前言」配置：meta.preface = { title?, paragraphs: string[] }。
+ * 该字段是可选的；删掉整个字段后网页会自动隐藏前言区块。
+ */
+function validatePreface(preface, addError, addWarning) {
+  if (!isPlainObject(preface)) {
+    addError('meta.preface 必须是对象，例如 { "title": "前言", "paragraphs": ["第一段文字", "第二段文字"] }。');
+    return;
+  }
+
+  for (const key of Object.keys(preface)) {
+    if (!['title', 'paragraphs'].includes(key)) {
+      addWarning(`meta.preface 里出现了未知字段「${key}」，目前只识别 title 和 paragraphs，请确认不是拼写错误。`);
+    }
+  }
+
+  if (preface.title !== undefined) {
+    if (!isNonEmptyString(preface.title)) {
+      addError('meta.preface.title 必须是非空文字，例如 "前言"。');
+    } else if (preface.title.trim().length > PREFACE_LIMITS.titleLength) {
+      addError(`meta.preface.title 最多 ${PREFACE_LIMITS.titleLength} 个字，建议写成「前言」或「写在前面」。`);
+    }
+  }
+
+  if (!Array.isArray(preface.paragraphs)) {
+    addError('meta.preface.paragraphs 必须是段落文字数组，例如 ["第一段文字", "第二段文字"]。');
+    return;
+  }
+
+  if (preface.paragraphs.length === 0) {
+    addError('meta.preface.paragraphs 不能是空数组；至少要写一段文字，或者删掉整个 meta.preface（网页会自动隐藏前言）。');
+    return;
+  }
+
+  if (preface.paragraphs.length > PREFACE_LIMITS.paragraphCount) {
+    addError(`meta.preface.paragraphs 最多 ${PREFACE_LIMITS.paragraphCount} 段，目前有 ${preface.paragraphs.length} 段，请合并精简。`);
+  }
+
+  preface.paragraphs.forEach((paragraph, index) => {
+    const label = `meta.preface.paragraphs[${index}]`;
+    if (!isNonEmptyString(paragraph)) {
+      addError(`${label} 必须是非空文字（不能只有空格）。`);
+      return;
+    }
+    const length = paragraph.trim().length;
+    if (length > PREFACE_LIMITS.paragraphLength) {
+      addError(`${label} 最多 ${PREFACE_LIMITS.paragraphLength} 个字，目前 ${length} 个字，请精简。`);
+    }
+  });
 }
 
 function printList(title, items, marker) {

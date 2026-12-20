@@ -796,6 +796,111 @@ main[id] {
   transform: rotate(4deg);
 }
 
+/* ---------- 5b. 前言（内容来自 data.json 的 meta.preface） ---------- */
+.preface-section {
+  padding: 0 0 12px;
+}
+
+.preface-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 38px;
+  align-items: start;
+  padding: 36px 44px 38px 42px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(520px 220px at 100% 0%, rgba(251, 230, 220, 0.7), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.preface-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 5px;
+  background: linear-gradient(180deg, var(--accent), rgba(207, 74, 43, 0.18));
+}
+
+.preface-card::after {
+  content: "味";
+  position: absolute;
+  right: 22px;
+  bottom: -30px;
+  color: rgba(207, 74, 43, 0.055);
+  font-family: var(--font-serif);
+  font-size: 150px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.preface-aside {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.preface-aside .eyebrow {
+  margin: 0;
+}
+
+.preface-aside h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(30px, 3vw, 38px);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+}
+
+.preface-mark {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 2px;
+  padding: 3px 11px 3px 14px;
+  border: 1px solid rgba(207, 74, 43, 0.35);
+  border-radius: 999px;
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.6;
+}
+
+.preface-body {
+  position: relative;
+  z-index: 1;
+  padding-left: 36px;
+  border-left: 1px solid var(--line);
+}
+
+.preface-text p {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-family: var(--font-serif);
+  font-size: 17.5px;
+  line-height: 2;
+  letter-spacing: 0.025em;
+}
+
+.preface-text p:first-child,
+.preface-text p:last-child {
+  color: var(--ink);
+}
+
+.preface-text p:last-child {
+  margin-bottom: 0;
+}
+
 /* ---------- 6. 区块标题 ---------- */
 .section {
   padding: 78px 0;
@@ -2318,6 +2423,39 @@ main[id] {
     min-height: 420px;
     margin-inline: auto;
   }
+
+  .preface-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding: 28px 28px 30px 30px;
+  }
+
+  .preface-aside {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding-top: 0;
+  }
+
+  .preface-aside .eyebrow {
+    flex-basis: 100%;
+  }
+
+  .preface-aside h2 {
+    font-size: 30px;
+  }
+
+  .preface-mark {
+    margin-top: 0;
+  }
+
+  .preface-body {
+    padding-top: 18px;
+    padding-left: 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
 }
 
 @media (max-width: 760px) {
@@ -2571,6 +2709,32 @@ main[id] {
     align-items: flex-start;
     flex-direction: column;
     gap: 6px;
+  }
+
+  .preface-card {
+    gap: 14px;
+    padding: 22px 20px 24px 22px;
+    border-radius: 20px;
+  }
+
+  .preface-aside h2 {
+    font-size: 27px;
+  }
+
+  .preface-body {
+    padding-top: 14px;
+  }
+
+  .preface-text p {
+    margin-bottom: 12px;
+    font-size: 16px;
+    line-height: 1.95;
+  }
+
+  .preface-card::after {
+    right: 6px;
+    bottom: -18px;
+    font-size: 104px;
   }
 
   .floating-tag {
