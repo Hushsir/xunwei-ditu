@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="寻味地图：开源、公益、众包的各地美食饭馆收集站。按省份、城市和餐饮类型查找饭馆，欢迎通过 Pull Request 添加新店或修正信息。">
+  <meta name="theme-color" content="#f7f2e8">
+  <title>寻味地图 · 开源众包美食饭馆收集站</title>
+  <!--
+    寻味地图 · 开源众包美食饭馆收集站
+    =====================================================================
+    【合规声明（请勿删除，修改站点时请同步保留）】
+    1. 本项目第一期托管在 GitHub Pages，只做开源公益展示。
+       GitHub Pages 禁止商业广告和商业交易类网站，因此第一期不挂任何广告，
+       不放推广链接、不做在线交易、不接入统计或第三方追踪脚本。
+    2. 广告属于经营性互联网信息服务。未来若要投放广告，必须先把站点迁移到
+       允许商业化的托管平台，并依法办理 ICP 经营许可证。
+    3. 广告内容须经过审核，避免虚假违法广告；涉及个性化推荐的，须按照
+       《个人信息保护法》告知用户并取得同意。
+    4. 后期广告收入的目标仅用于覆盖服务器租赁费，不追求盈利。
+
+    技术说明：
+    - 纯静态站点：index.html + style.css + app.js + data.json，无外部依赖。
+    - data.json 同时承担“数据库”的作用，通过 Pull Request 众包编辑。
+    - 页面只读取同目录的 data.json，不向任何第三方发送数据。
+  -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23cf4a2b'/%3E%3Ctext x='50' y='72' font-size='58' font-weight='700' text-anchor='middle' fill='%23fff'%3E%E5%AF%BB%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#restaurants">跳到查找饭馆</a>
+
+  <!-- 本地 SVG 图标库：不依赖任何外部图标字体或 CDN -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="m13.5 7.5 3 3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-4M4 5v4h4M4 13a8 8 0 0 0 14.6 4M20 19v-4h-4"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"/></symbol>
+    <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="寻味地图首页">
+        <span class="brand-mark" aria-hidden="true">寻</span>
+        <span class="brand-text">
+          <strong>寻味地图</strong>
+          <small>开源众包美食饭馆收集站</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-text-link" href="#restaurants">浏览饭馆</a>
+        <a class="nav-text-link" href="#contribute">参与共建</a>
+        <a class="nav-github-link" data-gh-path="" href="#" target="_blank" rel="noopener noreferrer" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>
+          <span>GitHub 仓库</span>
+        </a>
+        <button type="button" class="btn btn-primary btn-sm nav-cta" data-action="open-builder" data-mode="create">
+          <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+          <span>提交饭馆</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <noscript>
+      <div class="container">
+        <div class="noscript">本站需要用 JavaScript 读取 data.json 并完成搜索与筛选，请在浏览器中启用 JavaScript 后刷新页面。</div>
+      </div>
+    </noscript>
+
+    <!-- ============ 首屏 ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>OPEN SOURCE · 众包共建 · 无广告</p>
+          <h1 id="hero-title">把藏在大街小巷的<span class="hl">好味道</span>，写成一张大家都能修改的地图。</h1>
+          <p class="hero-lead">寻味地图是一个开源、公益、由社区共同维护的饭馆收集站。按省份和城市查找，按餐饮类型筛选，用关键词搜索；每个人都可以通过 Pull Request 添加新饭馆，或修正一条过时的信息。</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary btn-lg" data-action="open-builder" data-mode="create">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              提交一家饭馆
+            </button>
+            <a class="btn btn-ghost btn-lg" href="#restaurants">
+              开始找饭馆
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+            </a>
+          </div>
+          <dl class="hero-stats" aria-label="收录概况">
+            <div class="stat">
+              <dt>已收录饭馆</dt>
+              <dd><span id="statRestaurants">—</span><small>家</small></dd>
+            </div>
+            <div class="stat">
+              <dt>覆盖城市</dt>
+              <dd><span id="statCities">—</span><small>座</small></dd>
+            </div>
+            <div class="stat">
+              <dt>餐饮分类</dt>
+              <dd><span id="statCategories">—</span><small>类</small></dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-label="寻味手帖：数据预览">
+          <div class="hero-shape shape-sun" aria-hidden="true"></div>
+          <div class="hero-shape shape-leaf" aria-hidden="true"></div>
+          <div class="hero-card">
+            <div class="hero-card-head">
+              <div>
+                <span class="mini-label">COMMUNITY NOTES</span>
+                <h2>寻味手帖</h2>
+              </div>
+              <span class="hand-stamp" id="heroStamp" aria-hidden="true">示例<br>数据</span>
+            </div>
+            <div class="hero-spotlight" id="heroSpotlight" aria-live="polite">
+              <div class="skeleton-row" aria-hidden="true"></div>
+              <div class="skeleton-row" aria-hidden="true"></div>
+            </div>
+            <div class="hero-card-foot">
+              <span id="heroCardNote">正在读取社区数据…</span>
+              <button type="button" class="text-link" data-action="scroll-to" data-target="#restaurants">
+                查看全部
+                <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+              </button>
+            </div>
+          </div>
+          <div class="floating-tag tag-one" aria-hidden="true">🥘 自助炒菜</div>
+          <div class="floating-tag tag-two" aria-hidden="true">PR 共建</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 搜索与列表 ============ -->
+    <section class="section listings" id="restaurants" aria-labelledby="listings-title">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EXPLORE</p>
+            <h2 id="listings-title">找一家合口味的饭馆</h2>
+          </div>
+          <p class="section-note">可以按省份、城市、餐饮类型筛选，也可以直接搜索饭馆名、菜品、地址或特色标签。</p>
+        </div>
+
+        <div class="search-panel">
+          <form class="search-box" id="searchForm" role="search" novalidate>
+            <label class="sr-only" for="searchInput">搜索饭馆</label>
+            <svg class="icon search-icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" name="q" placeholder="搜索饭馆名、菜品、地址或标签，例如：自助炒菜" autocomplete="off" enterkeyhint="search" aria-controls="results">
+            <button type="button" class="search-clear" id="searchClear" data-action="clear-search" aria-label="清空搜索内容" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+            <button type="submit" class="btn btn-primary search-submit">搜索</button>
+          </form>
+
+          <div class="category-chips" id="categoryChips" role="group" aria-label="按餐饮类型筛选"></div>
+
+          <div class="filter-row">
+            <div class="select-field">
+              <label for="provinceFilter">省份</label>
+              <div class="select-wrap">
+                <select id="provinceFilter"></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+            </div>
+            <div class="select-field">
+              <label for="cityFilter">城市</label>
+              <div class="select-wrap">
+                <select id="cityFilter"></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+            </div>
+            <div class="select-field select-field-sort">
+              <label for="sortFilter">排序</label>
+              <div class="select-wrap">
+                <select id="sortFilter">
+                  <option value="default">综合排序</option>
+                  <option value="rating">评分从高到低</option>
+                  <option value="updated">最近更新</option>
+                  <option value="name">按城市名称</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+            </div>
+            <button type="button" class="btn btn-quiet filter-reset" id="resetFilters" data-action="reset-filters" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              重置筛选
+            </button>
+          </div>
+        </div>
+
+        <div class="results-bar">
+          <p class="results-summary" id="resultsSummary" aria-live="polite">正在加载饭馆数据…</p>
+          <p class="sample-hint" id="sampleHint" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+            含示例数据，仅用于演示，非真实门店
+          </p>
+        </div>
+
+        <div id="results" class="results is-loading" aria-busy="true">
+          <div class="skeleton-card" aria-hidden="true"></div>
+          <div class="skeleton-card" aria-hidden="true"></div>
+          <div class="skeleton-card" aria-hidden="true"></div>
+        </div>
+
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="empty-icon" id="emptyIcon" aria-hidden="true">🍽️</div>
+          <h3 id="emptyTitle">暂时没有找到匹配的饭馆</h3>
+          <p id="emptyText">换个关键词，或者放宽省份、城市和分类条件试试；如果你知道一家被遗漏的好店，欢迎把它添加进来。</p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-ghost" id="emptyReset" data-action="reset-filters">清空筛选条件</button>
+            <button type="button" class="btn btn-primary" data-action="open-builder" data-mode="create">
+              <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+              添加一家饭馆
+            </button>
+          </div>
+        </div>
+
+        <div id="errorState" class="error-state" role="alert" hidden>
+          <div class="empty-icon" aria-hidden="true">🥢</div>
+          <h3 id="errorTitle">饭馆数据加载失败</h3>
+          <p id="errorText">请检查 data.json 是否存在，以及文件内容是否为合法的 JSON。</p>
+          <p class="error-detail" id="errorDetail" hidden></p>
+          <div class="empty-actions">
+            <button type="button" class="btn btn-primary" data-action="reload-page">
+              <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+              重新加载
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 参与共建 ============ -->
+    <section class="section contribute-section" id="contribute" aria-labelledby="contribute-title">
+      <div class="container">
+        <div class="contribute-shell">
+          <div class="contribute-intro">
+            <p class="eyebrow light">CROWD-SOURCED</p>
+            <h2 id="contribute-title">好饭馆不该只存在于本地人的记忆里。</h2>
+            <p>这个网站没有服务器，也没有数据库。全部内容都放在 GitHub 仓库的 <code>data.json</code> 里，任何人都可以通过 Pull Request 参与编辑；审核合并后，网站会在几分钟内自动更新。</p>
+            <div class="contribute-actions">
+              <button type="button" class="btn btn-cream btn-lg" data-action="open-builder" data-mode="create">
+                <svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>
+                用表单生成饭馆 JSON
+              </button>
+              <a class="btn btn-outline-light btn-lg" data-gh-path="/blob/{branch}/CONTRIBUTING.md" href="#" target="_blank" rel="noopener noreferrer" hidden>
+                阅读贡献指南
+                <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+              </a>
+            </div>
+            <p class="gh-hint" id="ghHint" hidden>提示：当前为本地预览，GitHub 链接暂不可用。部署到 GitHub Pages 后，这一栏会自动显示「打开 data.json 编辑页」等按钮。</p>
+          </div>
+
+          <ol class="steps">
+            <li class="step">
+              <span class="step-num" aria-hidden="true">01</span>
+              <div>
+                <h3>生成或编写一条 JSON</h3>
+                <p>用本站表单填好饭馆信息，复制自动生成的 JSON；熟悉格式的话，也可以直接在 GitHub 上修改 <code>data.json</code>。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">02</span>
+              <div>
+                <h3>在 GitHub 上编辑 data.json</h3>
+                <p>登录 GitHub 后点击「打开 data.json 编辑页」。第一次编辑时 GitHub 会提示 Fork（派生）仓库，按提示确认即可。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">03</span>
+              <div>
+                <h3>提交 Pull Request</h3>
+                <p>新增就粘贴到 <code>restaurants</code> 数组末尾；修改就替换旧条目。然后依次点击绿色按钮 <strong>Commit changes…</strong>、<strong>Propose changes</strong>、<strong>Create pull request</strong>。</p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step-num" aria-hidden="true">04</span>
+              <div>
+                <h3>等待审核合并</h3>
+                <p>维护者检查格式与内容，确认无误后合并。所有贡献都会留在 Git 历史里，也能随时回退。</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="contribute-links">
+            <a class="btn btn-primary" data-gh-path="/edit/{branch}/data.json" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+              打开 data.json 编辑页
+              <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+            </a>
+            <a class="btn btn-outline-light" data-gh-path="/pulls" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              查看待审核的 PR
+              <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 共建原则 ============ -->
+    <section class="section values-section" aria-labelledby="values-title">
+      <div class="container">
+        <div class="section-heading values-heading">
+          <div>
+            <p class="eyebrow">HOW WE WORK</p>
+            <h2 id="values-title">三条简单的共建原则</h2>
+          </div>
+          <p class="section-note">规则越简单，越容易坚持；内容越干净，越值得被信任。</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true">🧾</span>
+            <h3>只收真实、公开的信息</h3>
+            <p>不写虚假好评，不收录私人住址，不替商家发布广告。饭馆名称、地址与描述应当来自公开渠道或亲身体验。</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true">🤝</span>
+            <h3>人人都能改，改动有记录</h3>
+            <p>新增与纠错都通过 Pull Request 完成，每一次修改都能追溯、讨论和回退，不依赖某一个人的记忆。</p>
+          </article>
+          <article class="value-card">
+            <span class="value-icon" aria-hidden="true">🫧</span>
+            <h3>干净、克制、无广告</h3>
+            <p>第一期不接广告、不做交易、不装统计脚本。我们只想把「哪里有好吃的」这件事，认真而长期地做好。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand brand-footer" href="#top" aria-label="回到寻味地图顶部">
+            <span class="brand-mark" aria-hidden="true">寻</span>
+            <span class="brand-text">
+              <strong>寻味地图</strong>
+              <small>开源众包美食饭馆收集站</small>
+            </span>
+          </a>
+          <p>由一群愿意认真吃饭的人共同维护。网站开源、数据开放，欢迎任何人参与补充和纠错。</p>
+          <div class="footer-links">
+            <a data-gh-path="" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub 仓库</a>
+            <a data-gh-path="/blob/{branch}/CONTRIBUTING.md" href="#" target="_blank" rel="noopener noreferrer" hidden>贡献指南</a>
+            <a data-gh-path="/blob/{branch}/README.md" href="#" target="_blank" rel="noopener noreferrer" hidden>项目说明</a>
+            <a data-gh-path="/blob/{branch}/LICENSE" href="#" target="_blank" rel="noopener noreferrer" hidden>MIT 许可证</a>
+          </div>
+        </div>
+
+        <div class="footer-block">
+          <h3>合规声明</h3>
+          <p>本站为开源公益项目，第一期部署于 GitHub Pages，只展示社区贡献的饭馆信息，不投放任何广告、不提供在线交易、不接入第三方统计或追踪。</p>
+          <p>如未来计划投放广告，将先迁移到允许商业化的托管平台并依法办理 ICP 经营许可证；广告内容须经审核，避免虚假违法广告；涉及个性化推荐的，将依据《个人信息保护法》告知并取得同意。广告收入目标仅用于覆盖服务器租赁费用，不追求盈利。</p>
+        </div>
+
+        <div class="footer-block">
+          <h3>数据说明</h3>
+          <p>饭馆信息由社区志愿者贡献，可能存在过时、遗漏或错误，仅供参考，不构成消费推荐或评价。发现错误，欢迎直接提交修改。</p>
+          <p>数据最后更新：<span id="lastUpdated">—</span><br>数据许可证：MIT</p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="footerYear">2026</span> 寻味地图 contributors</span>
+        <span>免费托管于 GitHub Pages · 无广告 · 无追踪</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============ 表单生成 JSON 的弹窗（新增 / 修改） ============ -->
+  <dialog id="builderDialog" class="builder-dialog" aria-labelledby="builderTitle">
+    <div class="modal-shell">
+      <header class="modal-head">
+        <div>
+          <p class="eyebrow" id="builderKicker">ADD A PLACE</p>
+          <h2 id="builderTitle">新增一家饭馆</h2>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-builder" aria-label="关闭表单">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="modal-body" id="builderBody">
+        <div class="modal-note" id="builderNotice"></div>
+
+        <form id="builderForm" novalidate autocomplete="off">
+          <div class="form-grid">
+            <div class="field field-span-2">
+              <label for="bName">饭馆名称 <span class="req" aria-hidden="true">*</span></label>
+              <input id="bName" name="name" type="text" maxlength="40" placeholder="例如：老王家常小炒" required aria-describedby="err-bName">
+              <p class="field-error" id="err-bName" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="bProvince">省份 <span class="req" aria-hidden="true">*</span></label>
+              <div class="select-wrap">
+                <select id="bProvince" name="province" required aria-describedby="err-bProvince"></select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+              <p class="field-error" id="err-bProvince" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="bCity">城市 <span class="req" aria-hidden="true">*</span></label>
+              <div class="select-wrap">
+                <select id="bCity" name="city" required disabled aria-describedby="err-bCity">
+                  <option value="">请先选择省份</option>
+                </select>
+                <svg class="icon" aria-hidden="true"><use href="#i-chevron"></use></svg>
+              </div>
+              <p class="field-error" id="err-bCity" aria-live="polite"></p>
+            </div>
+
+            <div class="field field-span-2">
+              <span class="field-label" id="bCategoriesLabel">餐饮分类 <span class="req" aria-hidden="true">*</span> <small>可多选</small></span>
+              <div class="check-chips" id="bCategories" role="group" aria-labelledby="bCategoriesLabel" aria-describedby="err-bCategories"></div>
+              <p class="field-error" id="err-bCategories" aria-live="polite"></p>
+            </div>
+
+            <div class="field field-span-2">
+              <label for="bAddress">详细地址 <span class="req" aria-hidden="true">*</span></label>
+              <input id="bAddress" name="address" type="text" maxlength="80" placeholder="例如：XX 市 XX 区 XX 路 12 号（只写公开营业地址）" required aria-describedby="err-bAddress">
+              <p class="field-error" id="err-bAddress" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="bPrice">参考人均</label>
+              <input id="bPrice" name="price" type="text" maxlength="20" placeholder="例如：¥35–50/人" aria-describedby="err-bPrice">
+              <p class="field-error" id="err-bPrice" aria-live="polite"></p>
+            </div>
+
+            <div class="field">
+              <label for="bRating">推荐评分（0–5）</label>
+              <input id="bRating" name="rating" type="number" min="0" max="5" step="0.1" inputmode="decimal" placeholder="可不填，例如 4.5" aria-describedby="err-bRating">
+              <p class="field-error" id="err-bRating" aria-live="polite"></p>
+            </div>
+
+            <div class="field field-span-2">
+              <label for="bDishes">推荐菜品</label>
+              <input id="bDishes" name="dishes" type="text" placeholder="用逗号分隔，例如：小炒黄牛肉，干锅花菜" aria-describedby="err-bDishes">
+              <p class="field-hint">最多 8 个，每个不超过 20 个字。</p>
+              <p class="field-error" id="err-bDishes" aria-live="polite"></p>
+            </div>
+
+            <div class="field field-span-2">
+              <label for="bTags">特色标签</label>
+              <input id="bTags" name="tags" type="text" placeholder="用逗号分隔，例如：现点现炒，适合聚餐，夜宵" aria-describedby="err-bTags">
+              <p class="field-hint">最多 6 个，每个不超过 12 个字。</p>
+              <p class="field-error" id="err-bTags" aria-live="polite"></p>
+            </div>
+
+            <div class="field field-span-2">
+              <label for="bDescription">一句话介绍 <span class="req" aria-hidden="true">*</span></label>
+              <textarea id="bDescription" name="description" rows="3" maxlength="200" placeholder="这家店主打什么？怎么点菜？有什么特别之处？" required aria-describedby="err-bDescription"></textarea>
+              <div class="field-meta">
+                <p class="field-error" id="err-bDescription" aria-live="polite"></p>
+                <span class="char-count"><span id="bDescCount">0</span>/200</span>
+              </div>
+            </div>
+
+            <div class="field field-span-2">
+              <label class="sample-toggle" for="bIsSample">
+                <input id="bIsSample" name="isSample" type="checkbox">
+                <span>
+                  <strong>这是示例数据</strong>（仅用于演示，非真实门店时勾选；页面会标注「示例数据」）。
+                  如果你要修改的原本是示例条目、现在已换成真实信息，请取消勾选。
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-quiet" id="builderReset" data-action="reset-builder">清空重填</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="builderSubmit">
+              <svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg>
+              生成 JSON
+            </button>
+          </div>
+        </form>
+
+        <section class="builder-result" id="builderResult" aria-labelledby="resultTitle" hidden>
+          <div class="result-head">
+            <div>
+              <p class="eyebrow">GENERATED JSON</p>
+              <h3 id="resultTitle">已生成，请按下面步骤提交</h3>
+            </div>
+            <span class="result-badge" id="resultMeta"></span>
+          </div>
+          <pre class="result-code" tabindex="0" aria-label="生成的饭馆 JSON"><code id="resultCode"></code></pre>
+          <div class="result-actions">
+            <button type="button" class="btn btn-primary" id="copyJsonBtn" data-action="copy-json">
+              <svg class="icon" aria-hidden="true"><use href="#i-copy"></use></svg>
+              复制 JSON
+            </button>
+            <a class="btn btn-dark" id="resultEditLink" data-gh-path="/edit/{branch}/data.json" href="#" target="_blank" rel="noopener noreferrer" hidden>
+              打开 data.json 编辑页
+              <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+            </a>
+            <p class="gh-hint" id="resultGhHint" hidden>当前为本地预览，无法一键打开 GitHub。请先复制 JSON 保存好；部署到 GitHub Pages 后，这里会出现「打开 data.json 编辑页」按钮。</p>
+          </div>
+          <ol class="result-steps" id="resultSteps"></ol>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
