@@ -1,0 +1,27 @@
+# 寻味地图 · data.json 自动校验
+# ---------------------------------------------------------------------
+# 合规声明：本项目第一期托管于 GitHub Pages，不投放任何广告、不做在线交易。
+# 本工作流只读取仓库里的 data.json 做格式校验，不联网、不收集个人信息、
+# 不使用任何仓库密钥（Secrets）。
+# ---------------------------------------------------------------------
+name: Validate data.json
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate data.json
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Run validation script
+        run: node scripts/validate-data.js data.json
